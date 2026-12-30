@@ -2,3 +2,8 @@
 !.gitignore
 !README.md
 !Brewfile
+!.zshrc
+!.p10k.zsh
+!.gitconfig
+!.tmux.conf
+!install.sh
