@@ -2,26 +2,40 @@
 set -euo pipefail
 
 repo_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-link_only="${1:-}"
+link_only=false
+bundle_ok=true
 
-if [[ "$link_only" != "--link-only" ]]; then
-  if ! command -v brew >/dev/null 2>&1; then
-    if [[ "$(uname -s)" != "Darwin" ]]; then
-      printf 'This Brewfile is intended for macOS. Install Homebrew manually, then rerun.\n' >&2
-      exit 1
+case "${1:-}" in
+  "") ;;
+  --link-only) link_only=true ;;
+  *)
+    printf 'Usage: ./install.sh [--link-only]\n' >&2
+    exit 2
+    ;;
+esac
+
+load_brew() {
+  local candidate
+  for candidate in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+    if [[ -x "$candidate" ]]; then
+      eval "$("$candidate" shellenv)"
+      return 0
     fi
+  done
+  return 1
+}
+
+if [[ "$link_only" == false ]]; then
+  if ! command -v brew >/dev/null 2>&1 && ! load_brew; then
     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-    if [[ -x /opt/homebrew/bin/brew ]]; then
-      eval "$(/opt/homebrew/bin/brew shellenv)"
-    elif [[ -x /usr/local/bin/brew ]]; then
-      eval "$(/usr/local/bin/brew shellenv)"
-    else
+    if ! load_brew; then
       printf 'Homebrew installed, but its brew executable was not found.\n' >&2
       exit 1
     fi
   fi
 
-  brew bundle install --no-upgrade --file "$repo_dir/Brewfile"
+  # Keep going if one app fails, so the shell still gets set up.
+  brew bundle install --no-upgrade --file "$repo_dir/Brewfile" || bundle_ok=false
 
   zsh_dir="$HOME/.oh-my-zsh"
   if [[ ! -d "$zsh_dir" ]]; then
@@ -60,8 +74,18 @@ for config in .zshrc .p10k.zsh .gitconfig .tmux.conf; do
   link_config "$config"
 done
 
-if command -v tmux >/dev/null 2>&1; then
+# Reload tmux only if it is already running.
+if command -v tmux >/dev/null 2>&1 && tmux list-sessions >/dev/null 2>&1; then
   tmux source-file "$HOME/.tmux.conf"
 fi
 
-printf 'Config linked. Start a new shell; tmux now uses backtick as its prefix.\n'
+if [[ -z "$(git config --global --includes --get user.email || true)" ]]; then
+  printf 'Next: set your Git email with\n  git config --file ~/.gitconfig.local user.email "your-email@example.com"\n'
+fi
+
+if [[ "$bundle_ok" == false ]]; then
+  printf 'Config linked, but some packages did not install. See above, then run ./install.sh again.\n' >&2
+  exit 1
+fi
+
+printf 'Done. Open a new terminal to use the setup.\n'
