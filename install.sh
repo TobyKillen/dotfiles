@@ -36,6 +36,9 @@ if [[ "$link_only" == false ]]; then
 
   # Keep going if one app fails, so the shell still gets set up.
   brew bundle install --no-upgrade --file "$repo_dir/Brewfile" || bundle_ok=false
+  if [[ -f "$repo_dir/Brewfile.local" ]]; then
+    brew bundle install --no-upgrade --file "$repo_dir/Brewfile.local" || bundle_ok=false
+  fi
 
   zsh_dir="$HOME/.oh-my-zsh"
   if [[ ! -d "$zsh_dir" ]]; then

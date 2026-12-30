@@ -65,7 +65,9 @@ git pull
 ./install.sh
 ```
 
-To remove an app everywhere, delete its line from the `Brewfile`. `brew bundle cleanup` lists what is installed but not in the file, and only uninstalls it if you add `--force`.
+For apps you would rather not list publicly, move their lines to a file called `Brewfile.local` beside the `Brewfile`. Git ignores it and `./install.sh` installs from it too. Copy it to other laptops by hand.
+
+To remove an app everywhere, delete its line from the `Brewfile`. `brew bundle cleanup` lists what is installed but not in the file, and only uninstalls it if you add `--force`. It does not read `Brewfile.local`, so it lists those apps too.
 
 To link the config files without installing anything, run `./install.sh --link-only`.
 

@@ -25,20 +25,6 @@ brew "redis"
 brew "auth0/auth0-cli/auth0", trusted: true
 brew "hashicorp/tap/terraform", trusted: true
 
-# Security and networking
-brew "aircrack-ng"
-brew "bettercap"
-brew "crunch"
-brew "ffuf"
-brew "hashcat"
-brew "jadx"
-brew "john"
-brew "nikto"
-brew "nmap"
-brew "sqlmap"
-brew "tcpdump"
-brew "wireshark"
-
 if OS.mac?
   # Mac-only tools
   brew "mas"
@@ -49,10 +35,7 @@ if OS.mac?
   cask "chatgpt"
   cask "claude"
   cask "codex"
-  cask "discord"
   cask "docker-desktop"
-  cask "dolphin"
-  cask "epic-games"
   cask "figma"
   cask "font-meslo-lg-nerd-font"
   cask "gcloud-cli"
@@ -60,13 +43,7 @@ if OS.mac?
   cask "notion"
   cask "obsidian"
   cask "postman"
-  cask "protonvpn"
-  cask "spotify"
-  cask "steam"
   cask "visual-studio-code"
-  cask "whatsapp"
-
-  # Metasploit left Homebrew in September 2026: get it from metasploit.com
 
   # App Store (sign in to the App Store first)
   mas "Developer", id: 640199958
